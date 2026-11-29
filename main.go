@@ -6,6 +6,7 @@ import (
 )
 
 const PORT = "8080"
+const FILEPATH = "./templates"
 
 func main() {
 	mux := http.NewServeMux()
@@ -15,9 +16,9 @@ func main() {
 		Handler: mux,
 	}
 
-	mux.Handle("/", http.FileServer(http.Dir("./templates")))
+	mux.Handle("/", http.FileServer(http.Dir(FILEPATH)))
 
-	log.Printf("Serving on port: %s\n", PORT)
+	log.Printf("Serving files from %s on port %s\n", FILEPATH, PORT)
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
