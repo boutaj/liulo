@@ -15,6 +15,8 @@ func main() {
 		Handler: mux,
 	}
 
+	mux.Handle("/", http.FileServer(http.Dir("./templates")))
+
 	log.Printf("Serving on port: %s\n", PORT)
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
