@@ -1,33 +1,37 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
+	"sync/atomic"
 )
 
 const PORT       = "8080"
 const FILEPATH 	 = "./web/templates"
 const STATICPATH = "./web/static"
 
+type apiConfig struct {
+	fileServerHints atomic.Int32
+}
+
 func main() {
 	mux := http.NewServeMux()
+	apiCfg := &apiConfig{}
 
 	server := &http.Server{
 		Addr: ":" + PORT,
 		Handler: mux,
 	}
 
-	mux.Handle("/app", http.StripPrefix("/app", http.FileServer(http.Dir(FILEPATH))))
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.WriteHeader(200)
-		fmt.Fprintf(w, "OK\n")
-	})
+	mux.Handle("/app/", apiCfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(FILEPATH)))))
+
+	mux.HandleFunc("GET /api/metrics", apiCfg.handlerMetrics)
+	mux.HandleFunc("POST /api/reset", apiCfg.handlerReset)
+	mux.HandleFunc("GET /api/healthz", handlerHealth)
 
 	// Serve static assets
 	fs := http.FileServer(http.Dir(STATICPATH))
-	mux.Handle("/app/assets/", http.StripPrefix("/app/assets/", fs))
+	mux.Handle("/app/assets/", apiCfg.middlewareMetricsInc(http.StripPrefix("/app/assets/", fs)))
 
 	log.Printf("Serving files from %s on port %s\n", FILEPATH, PORT)
 	if err := server.ListenAndServe(); err != nil {
