@@ -1,9 +1,15 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"net/http"
+	"os"
 	"sync/atomic"
+
+	"github.com/boutaj/liulo/internal/database"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 const PORT       = "8080"
@@ -12,11 +18,24 @@ const STATICPATH = "./web/static"
 
 type apiConfig struct {
 	fileServerHints atomic.Int32
+	dbQueries *database.Queries
 }
 
 func main() {
-	mux := http.NewServeMux()
 	apiCfg := &apiConfig{}
+
+	godotenv.Load()
+
+	// Init db
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	dbQueries := database.New(db)
+	apiCfg.dbQueries = dbQueries
+
+	mux := http.NewServeMux()
 
 	server := &http.Server{
 		Addr: ":" + PORT,
@@ -30,6 +49,7 @@ func main() {
 	
 	mux.HandleFunc("GET /api/healthz", handlerHealth)
 	mux.HandleFunc("POST /api/validate_liu", handlerValidate)
+	mux.HandleFunc("POST /api/users", apiCfg.handlerUsers)
 
 	// Serve static assets
 	fs := http.FileServer(http.Dir(STATICPATH))

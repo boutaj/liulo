@@ -15,9 +15,9 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	validPayload := struct {
-		Valid bool `json:"valid"` 
+		CleanedBody string `json:"cleaned_body"`
 	}{
-		Valid: true,
+		CleanedBody: filterBadWords(payload.Body),
 	}
 
 	const maxLiuLength = 140
