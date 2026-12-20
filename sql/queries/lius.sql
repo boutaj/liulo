@@ -10,3 +10,6 @@ RETURNING *;
 
 -- name: GetLius :many
 SELECT * FROM lius ORDER BY created_at ASC;
+
+-- name: GetLiu :one
+SELECT * FROM lius WHERE id = $1;

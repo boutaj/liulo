@@ -40,6 +40,23 @@ func (q *Queries) CreateLiu(ctx context.Context, arg CreateLiuParams) (Liu, erro
 	return i, err
 }
 
+const getLiu = `-- name: GetLiu :one
+SELECT id, created_at, updated_at, body, user_id FROM lius WHERE id = $1
+`
+
+func (q *Queries) GetLiu(ctx context.Context, id uuid.UUID) (Liu, error) {
+	row := q.db.QueryRowContext(ctx, getLiu, id)
+	var i Liu
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Body,
+		&i.UserID,
+	)
+	return i, err
+}
+
 const getLius = `-- name: GetLius :many
 SELECT id, created_at, updated_at, body, user_id FROM lius ORDER BY created_at ASC
 `

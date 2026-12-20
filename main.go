@@ -51,6 +51,7 @@ func main() {
 	mux.HandleFunc("POST /api/users", apiCfg.handlerUsers)
 	mux.HandleFunc("POST /api/lius", apiCfg.handlerLius)
 	mux.HandleFunc("GET /api/lius", apiCfg.handlerGetLius)
+	mux.HandleFunc("GET /api/lius/{liuID}", apiCfg.handlerGetLiu)
 
 	// Serve static assets
 	fs := http.FileServer(http.Dir(STATICPATH))

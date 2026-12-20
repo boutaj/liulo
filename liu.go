@@ -95,3 +95,34 @@ func (cfg *apiConfig) handlerGetLius(w http.ResponseWriter, r *http.Request) {
 
 	respondWithJSON(w, http.StatusOK, payload)
 }
+
+type responseGetLiuPayload struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Body      string    `json:"body"`
+	UserID    string    `json:"user_id"`
+}
+
+func (cfg *apiConfig) handlerGetLiu(w http.ResponseWriter, r *http.Request) {
+	liuID, err := uuid.Parse(r.PathValue("liuID"))
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "The ID is invalid")
+		return
+	}
+	liu, err := cfg.dbQueries.GetLiu(r.Context(), liuID)
+	if err != nil {
+		respondWithError(w, http.StatusNotFound, "Líu couldn't be displayed")
+		return
+	}
+
+	payload := &responseGetLiuPayload{
+		ID: liu.ID.String(),
+		CreatedAt: liu.CreatedAt,
+		UpdatedAt: liu.UpdatedAt,
+		Body: liu.Body,
+		UserID: liu.UserID.String(),
+	}
+
+	respondWithJSON(w, http.StatusOK, payload)
+}
