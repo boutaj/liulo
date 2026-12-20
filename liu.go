@@ -8,12 +8,12 @@ import (
 	"github.com/google/uuid"
 )
 
-type requestLiuPayload struct {
+type createLiuRequest struct {
 	Body   string    `json:"body"`
-	UserId uuid.UUID `json:"user_id"`
+	UserID uuid.UUID `json:"user_id"`
 }
 
-type responseLiuPayload struct {
+type createLiuResponse struct {
 	ID        string    `json:"id"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -21,52 +21,52 @@ type responseLiuPayload struct {
 	UserID    uuid.UUID `json:"user_id"`
 }
 
-func (cfg *apiConfig) handlerLius(w http.ResponseWriter, r *http.Request) {
-	payload := &requestLiuPayload{}
+func (cfg *apiConfig) handlerCreateLiu(w http.ResponseWriter, r *http.Request) {
+	reqBody := &createLiuRequest{}
 
-	err := readJson(r, &payload)
+	err := readJSON(r, &reqBody)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
 
-	validPayload := struct {
+	cleanedLiu := struct {
 		CleanedBody string    `json:"cleaned_body"`
-		UserId      uuid.UUID `json:"user_id"`
+		UserID      uuid.UUID `json:"user_id"`
 	}{
-		CleanedBody: filterBadWords(payload.Body),
-		UserId:      payload.UserId,
+		CleanedBody: filterBadWords(reqBody.Body),
+		UserID:      reqBody.UserID,
 	}
 
 	const maxLiuLength = 140
-	if len(payload.Body) >= maxLiuLength {
+	if len(reqBody.Body) >= maxLiuLength {
 		respondWithError(w, http.StatusBadRequest, "Líu is too long")
 		return
 	}
 
 	params := database.CreateLiuParams{
-		Body:   validPayload.CleanedBody,
-		UserID: validPayload.UserId,
+		Body:   cleanedLiu.CleanedBody,
+		UserID: cleanedLiu.UserID,
 	}
 
-	lius, err := cfg.dbQueries.CreateLiu(r.Context(), params)
+	liu, err := cfg.dbQueries.CreateLiu(r.Context(), params)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "Líu couldn't be created")
 		return
 	}
 
-	responsePayload := &responseLiuPayload{
-		ID:        lius.ID.URN(),
-		CreatedAt: lius.CreatedAt,
-		UpdatedAt: lius.UpdatedAt,
-		Body:      lius.Body,
-		UserID:    lius.UserID,
+	response := &createLiuResponse{
+		ID:        liu.ID.URN(),
+		CreatedAt: liu.CreatedAt,
+		UpdatedAt: liu.UpdatedAt,
+		Body:      liu.Body,
+		UserID:    liu.UserID,
 	}
 
-	respondWithJSON(w, http.StatusCreated, responsePayload)
+	respondWithJSON(w, http.StatusCreated, response)
 }
 
-type responseLiusPayload struct {
+type getLiusResponseItem struct {
 	ID        string    `json:"id"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -81,10 +81,10 @@ func (cfg *apiConfig) handlerGetLius(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var payload []responseLiusPayload
+	var response []getLiusResponseItem
 
 	for _, liu := range lius {
-		payload = append(payload, responseLiusPayload{
+		response = append(response, getLiusResponseItem{
 			ID:        liu.ID.String(),
 			CreatedAt: liu.CreatedAt,
 			UpdatedAt: liu.UpdatedAt,
@@ -93,10 +93,10 @@ func (cfg *apiConfig) handlerGetLius(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	respondWithJSON(w, http.StatusOK, payload)
+	respondWithJSON(w, http.StatusOK, response)
 }
 
-type responseGetLiuPayload struct {
+type getLiuResponse struct {
 	ID        string    `json:"id"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -116,13 +116,13 @@ func (cfg *apiConfig) handlerGetLiu(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	payload := &responseGetLiuPayload{
-		ID: liu.ID.String(),
+	response := &getLiuResponse{
+		ID:        liu.ID.String(),
 		CreatedAt: liu.CreatedAt,
 		UpdatedAt: liu.UpdatedAt,
-		Body: liu.Body,
-		UserID: liu.UserID.String(),
+		Body:      liu.Body,
+		UserID:    liu.UserID.String(),
 	}
 
-	respondWithJSON(w, http.StatusOK, payload)
+	respondWithJSON(w, http.StatusOK, response)
 }

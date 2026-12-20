@@ -6,37 +6,37 @@ import (
 	"uuid"
 )
 
-type requestUserPayload struct {
+type createUserRequest struct {
 	Email string `json:"email"`
 }
 
-type User struct {
+type createUserResponse struct {
 	ID        uuid.UUID `json:"id"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Email     string    `json:"email"`
 }
 
-func (cfg *apiConfig) handlerUsers(w http.ResponseWriter, r *http.Request) {
-	payload := requestUserPayload{}
-	err := readJson(r, &payload)
+func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
+	reqBody := createUserRequest{}
+	err := readJSON(r, &reqBody)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
 
-	user, err := cfg.dbQueries.CreateUser(r.Context(), payload.Email)
+	user, err := cfg.dbQueries.CreateUser(r.Context(), reqBody.Email)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't create the user")
 		return
 	}
 
-	userResponse := &User{
-		ID: uuid.UUID(user.ID),
+	response := &createUserResponse{
+		ID:        uuid.UUID(user.ID),
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
-		Email: user.Email,
+		Email:     user.Email,
 	}
 
-	respondWithJSON(w, http.StatusCreated, userResponse);
+	respondWithJSON(w, http.StatusCreated, response)
 }

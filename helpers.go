@@ -12,7 +12,7 @@ func filterBadWords(sentence string) string {
 
 	for i, word := range words {
 		if slices.Contains(badWords, strings.ToLower(word)) {
-			words[i] = "****" 
+			words[i] = "****"
 		}
 	}
 

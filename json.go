@@ -6,9 +6,9 @@ import (
 	"net/http"
 )
 
-func readJson(r *http.Request, payload any) error {
+func readJSON(r *http.Request, payload any) error {
 	decoder := json.NewDecoder(r.Body)
-	err := decoder.Decode(&payload);
+	err := decoder.Decode(&payload)
 	if err != nil {
 		log.Printf("Error decoding parameters: %s", err)
 		return err
@@ -18,11 +18,11 @@ func readJson(r *http.Request, payload any) error {
 }
 
 func respondWithError(w http.ResponseWriter, code int, msg string) {
-	type errorPayload struct {
+	type errorResponse struct {
 		Error string `json:"error"`
 	}
 
-	errBody := errorPayload{
+	errBody := errorResponse{
 		Error: msg,
 	}
 
