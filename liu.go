@@ -3,14 +3,14 @@ package main
 import (
 	"net/http"
 	"time"
+	"uuid"
 
+	"github.com/boutaj/liulo/internal/auth"
 	"github.com/boutaj/liulo/internal/database"
-	"github.com/google/uuid"
 )
 
 type createLiuRequest struct {
 	Body   string    `json:"body"`
-	UserID uuid.UUID `json:"user_id"`
 }
 
 type createLiuResponse struct {
@@ -30,12 +30,22 @@ func (cfg *apiConfig) handlerCreateLiu(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	bearer, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	userID, err := auth.ValidateJWT(bearer, cfg.jwtSecret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "you can't create a Líu, login first")
+		return
+	}
+
 	cleanedLiu := struct {
 		CleanedBody string    `json:"cleaned_body"`
-		UserID      uuid.UUID `json:"user_id"`
 	}{
 		CleanedBody: filterBadWords(reqBody.Body),
-		UserID:      reqBody.UserID,
 	}
 
 	const maxLiuLength = 140
@@ -46,7 +56,7 @@ func (cfg *apiConfig) handlerCreateLiu(w http.ResponseWriter, r *http.Request) {
 
 	params := database.CreateLiuParams{
 		Body:   cleanedLiu.CleanedBody,
-		UserID: cleanedLiu.UserID,
+		UserID: userID,
 	}
 
 	liu, err := cfg.dbQueries.CreateLiu(r.Context(), params)
@@ -56,7 +66,7 @@ func (cfg *apiConfig) handlerCreateLiu(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := &createLiuResponse{
-		ID:        liu.ID.URN(),
+		ID:        "urn:uuid:" + liu.ID.String(),
 		CreatedAt: liu.CreatedAt,
 		UpdatedAt: liu.UpdatedAt,
 		Body:      liu.Body,

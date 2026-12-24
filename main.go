@@ -18,13 +18,16 @@ const staticDir = "./web/static"
 
 type apiConfig struct {
 	fileServerHits atomic.Int32
-	dbQueries      *database.Queries
+	dbQueries     *database.Queries
+	jwtSecret      string
 }
 
 func main() {
 	apiCfg := &apiConfig{}
 
 	godotenv.Load()
+
+	apiCfg.jwtSecret = os.Getenv("JWT_SECRET")
 
 	// Init db
 	dbURL := os.Getenv("DB_URL")
@@ -49,9 +52,12 @@ func main() {
 
 	mux.HandleFunc("GET /api/healthz", handlerHealth)
 	mux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	
 	mux.HandleFunc("POST /api/lius", apiCfg.handlerCreateLiu)
 	mux.HandleFunc("GET /api/lius", apiCfg.handlerGetLius)
 	mux.HandleFunc("GET /api/lius/{liuID}", apiCfg.handlerGetLiu)
+	
+	mux.HandleFunc("POST /api/login", apiCfg.handlerLogin)
 
 	// Serve static assets
 	fs := http.FileServer(http.Dir(staticDir))
