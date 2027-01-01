@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Colours from the logo. Use them as bg-bird, text-bird, border-belly and so on. */
+@theme {
+  --color-bird: #24698c;
+  --color-bird-dark: #1b526e;
+  --color-belly: #f8ac44;
+  --color-slate-logo: #525252;
+}
+
+@layer base {
+  body {
+    @apply bg-neutral-100 text-neutral-900;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  input:focus {
+    outline: 2px solid var(--color-bird);
+    outline-offset: 1px;
+  }
+  header button:focus-visible {
+    outline-color: white;
+  }
+}
