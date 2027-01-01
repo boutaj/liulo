@@ -21,7 +21,7 @@ export default function NewLiu({ user, onCreated }) {
 
   return (
     <Card className="flex gap-3">
-      <Avatar userId={user.id} name={nameFromEmail(user.email)} />
+      <Avatar name={nameFromEmail(user.email)} />
       <form action={post.run} className="min-w-0 flex-1">
         <textarea
           aria-label="New líu"

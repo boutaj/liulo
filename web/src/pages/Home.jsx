@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/endpoints";
 import LiuCard from "../components/LiuCard";
-import LoginForm from "../components/LoginForm";
 import NewLiu from "../components/NewLiu";
 import { Card, ErrorText } from "../components/ui";
 
@@ -28,7 +27,7 @@ export default function Home({ user }) {
 
   return (
     <>
-      {user ? <NewLiu user={user} onCreated={loadLius} /> : <LoginForm />}
+      {user && <NewLiu user={user} onCreated={loadLius} />}
       <ErrorText>{error}</ErrorText>
       {lius?.length === 0 && <Card>It's quiet here. Be the first to post a líu.</Card>}
       {lius?.map((liu) => (

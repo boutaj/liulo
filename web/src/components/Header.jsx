@@ -12,7 +12,7 @@ export default function Header({ user, onOpenPage }) {
 
   return (
     <header className="sticky top-0 z-10 border-b-4 border-belly bg-slate-logo text-white">
-      <div className="mx-auto flex max-w-xl items-center px-4 py-1">
+      <div className="mx-auto flex max-w-4xl items-center px-4 py-1">
         <button
           type="button"
           className="mr-auto flex items-center gap-2"

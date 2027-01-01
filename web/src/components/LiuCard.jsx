@@ -16,7 +16,7 @@ export default function LiuCard({ liu, user, onDeleted }) {
 
   return (
     <Card className="flex gap-3">
-      <Avatar userId={liu.user_id} name={name} />
+      <Avatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate font-semibold">{name}</span>
