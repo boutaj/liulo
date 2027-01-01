@@ -1,6 +1,8 @@
 package main
 
 import (
+	"database/sql"
+	"errors"
 	"net/http"
 	"time"
 	"uuid"
@@ -135,4 +137,52 @@ func (cfg *apiConfig) handlerGetLiu(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithJSON(w, http.StatusOK, response)
+}
+
+func (cfg *apiConfig) handlerDeleteLiu(w http.ResponseWriter, r *http.Request) {
+	bearer, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Invalid token")
+		return
+	}
+
+	userID, err := auth.ValidateJWT(bearer, cfg.jwtSecret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Invalid token")
+		return
+	}
+
+	liuID, err := uuid.Parse(r.PathValue("liuID"))
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "The ID is invalid")
+		return
+	}
+
+	liu, err := cfg.dbQueries.GetLiu(r.Context(), liuID)
+	if err != nil {
+		if errors.Is(sql.ErrNoRows, err) {
+			respondWithError(w, http.StatusNotFound, "The liu was not found")
+			return
+		}
+		respondWithError(w, http.StatusBadRequest, "Something wrong happended in the server")
+		return
+	}
+
+	if liu.UserID != userID {
+		respondWithError(w, http.StatusForbidden, "403 Forbidden")
+		return
+	}
+
+	parameters := database.DeleteLiuParams{
+		ID: liuID,
+		UserID: userID,
+	}
+
+	err = cfg.dbQueries.DeleteLiu(r.Context(), parameters)
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "Something wrong happended in the server")
+		return
+	}
+
+	respondWithJSON(w, http.StatusNoContent, nil)
 }

@@ -40,6 +40,20 @@ func (q *Queries) CreateLiu(ctx context.Context, arg CreateLiuParams) (Liu, erro
 	return i, err
 }
 
+const deleteLiu = `-- name: DeleteLiu :exec
+DELETE FROM lius WHERE id = $1 and user_id = $2
+`
+
+type DeleteLiuParams struct {
+	ID     uuid.UUID
+	UserID uuid.UUID
+}
+
+func (q *Queries) DeleteLiu(ctx context.Context, arg DeleteLiuParams) error {
+	_, err := q.db.ExecContext(ctx, deleteLiu, arg.ID, arg.UserID)
+	return err
+}
+
 const getLiu = `-- name: GetLiu :one
 SELECT id, created_at, updated_at, body, user_id FROM lius WHERE id = $1
 `

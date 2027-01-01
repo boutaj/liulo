@@ -52,10 +52,12 @@ func main() {
 
 	mux.HandleFunc("GET /api/healthz", handlerHealth)
 	mux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	mux.HandleFunc("PUT /api/users", apiCfg.handlerUpdateUser)
 	
 	mux.HandleFunc("POST /api/lius", apiCfg.handlerCreateLiu)
 	mux.HandleFunc("GET /api/lius", apiCfg.handlerGetLius)
 	mux.HandleFunc("GET /api/lius/{liuID}", apiCfg.handlerGetLiu)
+	mux.HandleFunc("DELETE /api/lius/{liuID}", apiCfg.handlerDeleteLiu)
 	
 	mux.HandleFunc("POST /api/login", apiCfg.handlerLogin)
 	mux.HandleFunc("POST /api/refresh", apiCfg.handlerRefresh)
